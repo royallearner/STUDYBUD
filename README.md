@@ -160,58 +160,6 @@ erDiagram
     }
 ```
 
-### Model Details
-
-#### 1. User Model (Custom AbstractUser)
-```python
-Fields:
-- username: CharField (inherited)
-- name: CharField(max_length=200, null=True)
-- email: EmailField(unique=True, null=True) - Used for login
-- bio: TextField(null=True)
-- avatar: ImageField(default="avatar.svg", upload_to="images/")
-- password: CharField (inherited)
-
-Authentication: Email-based (USERNAME_FIELD = 'email')
-```
-
-#### 2. Topic Model
-```python
-Fields:
-- id: AutoField (Primary Key)
-- name: CharField(max_length=200)
-
-Purpose: Categorize discussion rooms
-```
-
-#### 3. Room Model
-```python
-Fields:
-- id: AutoField (Primary Key)
-- host: ForeignKey(User, on_delete=SET_NULL)
-- topic: ForeignKey(Topic, on_delete=SET_NULL)
-- name: CharField(max_length=200)
-- description: TextField(blank=True)
-- participants: ManyToManyField(User, related_name='participants')
-- updated: DateTimeField(auto_now=True)
-- created: DateTimeField(auto_now_add=True)
-
-Ordering: Most recently updated first
-```
-
-#### 4. Message Model
-```python
-Fields:
-- id: AutoField (Primary Key)
-- user: ForeignKey(User, on_delete=CASCADE)
-- room: ForeignKey(Room, on_delete=CASCADE)
-- body: TextField
-- updated: DateTimeField(auto_now=True)
-- created: DateTimeField(auto_now_add=True)
-
-Display: First 25 characters + "..."
-```
-
 ---
 
 ## Project Structure
@@ -587,11 +535,11 @@ This is an educational project developed for learning purposes.
 As this is a personal learning project, it is not currently open for contributions. However, feedback and suggestions are welcome!
 
 
-> **Note:** This project is developed as a learning initiative to enhance my skills in Django web development. It is currently under continuous development with new features being added regularly.
+> **Note:** This project is developed as a learning initiative to enhance my skills in Django web development.
 
 
 
 ---
 
 ![Version](https://img.shields.io/badge/Version-1.0.0-blue)
-![Project Status](https://img.shields.io/badge/status-Under%20development-yellow)
+![Project Status](https://img.shields.io/badge/status-Archived-yellow)
