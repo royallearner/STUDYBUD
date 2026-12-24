@@ -1,0 +1,21 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<main class="layout">
+  <div class="container">
+    <div class="layout__box">
+      <div class="layout__boxHeader">
+        <div class="layout__boxTitle">
+          <h3>403 — Access Denied</h3>
+        </div>
+      </div>
+      <div class="layout__body">
+        <p class="form__error" style="margin-bottom: 1.5rem;">
+          You do not have permission to perform this action.
+        </p>
+        <a class="btn btn--main" href="{% url 'home' %}">Back to Home</a>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock content %}

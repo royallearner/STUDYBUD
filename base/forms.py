@@ -8,10 +8,9 @@ class MyUserCreationForm(UserCreationForm):
         fields = ['name', 'username', 'email', 'password1', 'password2']
 
 class RoomForm(ModelForm):
-    class Meta :
+    class Meta:
         model = Room
-        fields = '__all__' 
-        exclude = ['host', 'participants']
+        fields = ['name', 'description']
 
 class UserForm(ModelForm):
 

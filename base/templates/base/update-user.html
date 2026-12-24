@@ -7,7 +7,7 @@
             <div class="layout__box">
                 <div class="layout__boxHeader">
                     <div class="layout__boxTitle">
-                        <a href="{{request.META.HTTP_REFERER}}">
+                        <a href="{% if request.META.HTTP_REFERER %}{{ request.META.HTTP_REFERER }}{% else %}{% url 'user-profile' request.user.id %}{% endif %}">
                             <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32"
                                 viewBox="0 0 32 32">
                                 <title>arrow-left</title>
@@ -25,20 +25,26 @@
 
                       {% for field in form %}
                         <div class="form__group">
-                            <label for="profile_pic">{{fiel.label}}</label>
-                            {{field}}
-                            <!-- <input id="profile_pic" name="profile_pic" type="file" /> -->
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                              <p class="form__error">{{ error }}</p>
+                            {% endfor %}
                         </div>
                       {% endfor %}
+                      {% if form.non_field_errors %}
+                        {% for error in form.non_field_errors %}
+                          <p class="form__error">{{ error }}</p>
+                        {% endfor %}
+                      {% endif %}
 
                         <div class="form__action">
-                            <a class="btn btn--dark" href="{{request.META.HTTP_REFERER}}">Cancel</a>
+                            <a class="btn btn--dark" href="{% if request.META.HTTP_REFERER %}{{ request.META.HTTP_REFERER }}{% else %}{% url 'user-profile' request.user.id %}{% endif %}">Cancel</a>
                             <button class="btn btn--main" type="submit">Update</button>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
-      </div>
     </main>
 {% endblock content %}

@@ -1,0 +1,23 @@
+services:
+  studybuddy:
+    build: .
+    container_name: studybuddy
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - studybuddy_data:/data
+      - studybuddy_static:/app/staticfiles
+      - studybuddy_media:/app/media
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  studybuddy_data:
+  studybuddy_static:
+  studybuddy_media:

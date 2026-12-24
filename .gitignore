@@ -19,14 +19,24 @@ __pycache__/
 *~
 
 # Django and Database
-# Local database file (Render uses PostgreSQL)
 db.sqlite3
+*.sqlite3
 *.log
+staticfiles/
+media/
 
-# Environment variables file (contains secrets, should not be committed)
+# Environment variables & secrets (keep example templates)
 .env
+.env.*
+!.env.prod.example
 .flaskenv
 instance/
+*.pem
+*.key
+
+# OS files
+.DS_Store
+Thumbs.db
 
 # Test and coverage files
 .coverage

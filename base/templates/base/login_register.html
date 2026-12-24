@@ -16,9 +16,9 @@
 
             <form class="form" method="post" action="">
                 {% csrf_token %}
-              <div class="form__group form__group">
-                <label for="room_name">Email:</label>
-                <input id="username" name="email" type="text" placeholder="Enter Email..." />
+              <div class="form__group">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" value="{{ email }}" placeholder="Enter Email..." required />
               </div>
               <div class="form__group">
                 <label for="password">Password</label>
@@ -75,10 +75,20 @@
                 {% csrf_token %}
                 {% for field in form %}                
                 <div class="form__group">
-                  <label for="username">{{field.label}}</label>
-                  {{field}}
+                  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.errors %}
+                    {% for error in field.errors %}
+                      <p class="form__error">{{ error }}</p>
+                    {% endfor %}
+                  {% endif %}
                 </div>
                 {% endfor %}
+                {% if form.non_field_errors %}
+                  {% for error in form.non_field_errors %}
+                    <p class="form__error">{{ error }}</p>
+                  {% endfor %}
+                {% endif %}
                       
               <button class="btn btn--main" type="submit">
                 <svg
@@ -109,12 +119,6 @@
         </div>
       </div>
     </main>
-{% endif %}
-
-{% if form.errors %}
-    <div class="alert alert-danger">
-        {{ form.errors }}
-    </div>
 {% endif %}
 
 {% endblock content %}

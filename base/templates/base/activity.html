@@ -24,7 +24,7 @@
             <div class="activities__boxHeader roomListRoom__header">
               <a href="{% url 'user-profile' activity.user.id %}" class="roomListRoom__author">
                 <div class="avatar avatar--small active">
-                  <img src="https://randomuser.me/api/portraits/men/13.jpg" />
+                  <img src="{{ activity.user.avatar.url }}" />
                 </div>
                 <p>
                   @{{activity.user.username}}
@@ -52,12 +52,12 @@
               </div>
             </div>
           </div>
+        {% empty %}
+        <p class="empty-state">No recent activity yet.</p>
         {% endfor %}
 
           </div>
         </div>
       </div>
     </main>
-
-    <script src="script.js"></script>
 {% endblock content %}

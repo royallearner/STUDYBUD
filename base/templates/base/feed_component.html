@@ -1,12 +1,16 @@
 {% for room in rooms %}
     <div class="roomListRoom">
             <div class="roomListRoom__header">
+              {% if room.host %}
               <a href="{% url 'user-profile' room.host.id %}" class="roomListRoom__author">
                 <div class="avatar avatar--small">
                   <img src="{{room.host.avatar.url}}" />
                 </div>
-                <span><h4>{{room.host.name}}</h4><br>@{{room.host.username}}</span>
+                <span><h4>{{room.host.name|default:room.host.username}}</h4><br>@{{room.host.username}}</span>
               </a>
+              {% else %}
+              <span class="roomListRoom__author">Deleted user</span>
+              {% endif %}
               <div class="roomListRoom__actions">
                 <span>{{room.created | timesince}} ago</span>
               </div>
@@ -50,6 +54,8 @@
 
             </div>
     </div>
+{% empty %}
+  <p class="empty-state">No study rooms found.</p>
 {% endfor %}
 
 

@@ -1,4 +1,4 @@
-# 📚 STUDYBUD - Community Discussion Platform
+# 📚 STUDYBUDDY - Community Discussion Platform
 
 ![Django Version](https://img.shields.io/badge/django-6.0-green)
 ![Python Version](https://img.shields.io/badge/python-3.x-blue)
@@ -21,7 +21,7 @@
 
 ## Overview
 
-**STUDYBUD** is a community-driven discussion platform built with Django, where users can create and join topic-based discussion rooms. The platform facilitates knowledge sharing and collaboration by enabling users to:
+**STUDYBUDDY** is a community-driven discussion platform built with Django, where users can create and join topic-based discussion rooms. The platform facilitates knowledge sharing and collaboration by enabling users to:
 
 - Create discussion rooms on various topics
 - Join existing rooms and participate in conversations
@@ -165,9 +165,9 @@ erDiagram
 ## Project Structure
 
 ```
-STUDYBUD/
+STUDYBUDDY/
 │
-├── 📁 studybud/                    # Main project directory
+├── 📁 studybuddy/                  # Main project directory
 │   ├── __init__.py
 │   ├── settings.py                # Project settings & configuration
 │   ├── urls.py                    # Main URL configuration

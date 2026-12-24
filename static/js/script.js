@@ -54,15 +54,24 @@ if (dropdownButton) {
 }
 
 // Upload Image
-const photoInput = document.querySelector("#avatar");
+const photoInput = document.querySelector("#avatar, #id_avatar");
 const photoPreview = document.querySelector("#preview-avatar");
-if (photoInput)
+if (photoInput && photoPreview) {
   photoInput.onchange = () => {
     const [file] = photoInput.files;
     if (file) {
       photoPreview.src = URL.createObjectURL(file);
     }
   };
+}
+
+// Dismiss flash messages
+document.querySelectorAll(".messages__close").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const item = btn.closest(".messages__item");
+    if (item) item.remove();
+  });
+});
 
 // Scroll to Bottom
 const conversationThread = document.querySelector(".room__box");

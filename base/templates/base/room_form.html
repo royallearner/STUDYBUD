@@ -6,7 +6,7 @@
       <div class="layout__box">
         <div class="layout__boxHeader">
           <div class="layout__boxTitle">
-            <a href="{{request.META.HTTP_REFERER}}">
+            <a href="{% if request.META.HTTP_REFERER %}{{ request.META.HTTP_REFERER }}{% else %}{% url 'home' %}{% endif %}">
               <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
                 <title>arrow-left</title>
                 <path
@@ -27,33 +27,42 @@
 
             <div class="form__group">
               <label for="room_topic">Topic:</label>
-              <input required type="text" name="topic" list="topic-list" value="{{room.topic.name}}" />
+              <input id="room_topic" required type="text" name="topic" list="topic-list" value="{{ topic_name }}" />
 
               <datalist id="topic-list">
-                <select id="room_topic">
-                  {% for topic in topics %}
-                  <option value="{{topic.name}}">{{topic.name}}</option>
-                  {% endfor %}
-                </select>
+                {% for topic in topics %}
+                <option value="{{ topic.name }}">{{ topic.name }}</option>
+                {% endfor %}
               </datalist>
-
+              {% if topic_error %}
+                <p class="form__error">{{ topic_error }}</p>
+              {% endif %}
             </div>           
 
             <div class="form__group"> 
-              <label for="room_name">Room Name:</label>
-              {{form.name}}
-              <!-- <input required type="text" name="topic" id="room_topic" list="topic-list" /> -->
+              <label for="{{ form.name.id_for_label }}">Room Name:</label>
+              {{ form.name }}
+              {% for error in form.name.errors %}
+                <p class="form__error">{{ error }}</p>
+              {% endfor %}
             </div>
 
             <div class="form__group">
-              <label for="room_description">Room Description:</label>
-              {{form.description}}
-              <!-- <input required type="text" name="topic" id="room_topic" list="topic-list" /> -->
+              <label for="{{ form.description.id_for_label }}">Room Description:</label>
+              {{ form.description }}
+              {% for error in form.description.errors %}
+                <p class="form__error">{{ error }}</p>
+              {% endfor %}
             </div>
 
+            {% if form.non_field_errors %}
+              {% for error in form.non_field_errors %}
+                <p class="form__error">{{ error }}</p>
+              {% endfor %}
+            {% endif %}
 
             <div class="form__action">
-              <a class="btn btn--dark" href="{{request.META.HTTP_REFERER}}">Cancel</a>
+              <a class="btn btn--dark" href="{% if request.META.HTTP_REFERER %}{{ request.META.HTTP_REFERER }}{% else %}{% url 'home' %}{% endif %}">Cancel</a>
               
                 {% if page == "update" %}
                 <button class="btn btn--main" type="submit">Update Room</button>

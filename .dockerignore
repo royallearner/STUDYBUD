@@ -1,0 +1,12 @@
+.git
+.github
+.env
+.env.*
+venv/
+__pycache__/
+*.pyc
+*.pyo
+db.sqlite3
+staticfiles/
+placeholder-images/
+README.md
