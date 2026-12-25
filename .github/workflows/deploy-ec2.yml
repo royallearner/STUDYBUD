@@ -25,5 +25,6 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             docker compose up -d --build
+            docker compose exec -T studybuddy python manage.py collectstatic --noinput
             docker image prune -f
             curl -fsS http://127.0.0.1:8000/health/
