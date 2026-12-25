@@ -1,7 +1,9 @@
 # 📚 STUDYBUDDY - Community Discussion Platform
 
 ![Django Version](https://img.shields.io/badge/django-6.0-green)
-![Python Version](https://img.shields.io/badge/python-3.x-blue)
+![Python Version](https://img.shields.io/badge/python-3.12-blue)
+![Docker](https://img.shields.io/badge/docker-ready-2496ED)
+![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF)
 
 ---
 
@@ -12,7 +14,7 @@
 - [Database Architecture](#database-architecture)
 - [Project Structure](#project-structure)
 - [Application Flow](#application-flow)
-- [URL Routes](#api-endpoints)
+- [URL Routes](#url-routes)
 - [Screenshots](#screenshots)
 - [Configuration](#configuration)
 - [Development Concepts Demonstrated](#development-concepts-demonstrated)
@@ -30,9 +32,9 @@
 - Browse topics and recent activities
 - Track room participants
 
-**Live URL**: [https://mysite-3zm8.onrender.com/](https://mysite-3zm8.onrender.com/)
+**Live URL**: [https://spsroyal.me/projects/studybuddy/](https://spsroyal.me/projects/studybuddy/)
 
-This application demonstrates core Django concepts including authentication, database relationships, CRUD operations, REST API development, and deployment configuration.
+This application demonstrates core Django concepts including custom authentication, database relationships, CRUD operations, form validation, clear error handling, automated testing, REST API development, and Dockerized EC2 deployment with GitHub Actions CI/CD.
 
 ---
 
@@ -52,49 +54,48 @@ This application demonstrates core Django concepts including authentication, dat
 |----------|-----------|---------|---------|
 | **Framework** | Django | 6.0 | Main web framework |
 | **API** | Django REST Framework | 3.16.1 | RESTful API development |
-| **Database** | PostgreSQL | - | Production database (via psycopg2-binary 2.9.11) |
-| **Storage** | Cloudinary | 1.44.1 | Media file storage |
-| **Server** | Gunicorn | 23.0.0 | WSGI HTTP Server |
-| **Server** | Uvicorn | 0.40.0 | ASGI server |
-| **Static Files** | WhiteNoise | 6.11.0 | Static file serving |
-| **Image Processing** | Pillow | 12.0.0 | Image handling |
+| **Database** | SQLite | Built-in | Local DB & persisted Docker volume in production |
+| **Server** | Gunicorn | 23.0.0 | Production WSGI HTTP server |
+| **Reverse Proxy** | Nginx + Certbot | - | Subpath routing (`/projects/studybuddy/`), static/media serving & HTTPS |
+| **Containerization** | Docker & Compose | - | Reproducible production runtime |
+| **CI/CD** | GitHub Actions | - | Automated checks, tests & EC2 deployment |
+| **Image Processing** | Pillow | 12.0.0 | Avatar image handling |
 | **CORS** | django-cors-headers | 4.9.0 | Cross-Origin Resource Sharing |
 
 ### Additional Dependencies
 - **asgiref** (3.11.0) - ASGI specification implementation
-- **dj-database-url** (3.0.1) - Database configuration via URL
-- **django-cloudinary-storage** (0.3.0) - Cloudinary integration
 - **requests** (2.32.5) - HTTP library
-- **GitPython** (3.1.45) - Git integration
+- **sqlparse** (0.5.4) - SQL parsing utility
+- **tzdata** (2025.2) - Time zone database
 
 ---
 
 ## Key Features
 
 ### 1. User Authentication System
-- **Custom User Registration**: Users can signUp with their mail-id and create a unique username
-- **Email-based Login**: Users can login with their email-id and password
+- **Custom User Registration**: Users can sign up with their email and create a unique username
+- **Email-based Login**: Case-insensitive login using email and password
 - **Logout Functionality**
-- **Password Validation**
+- **Password & Form Validation**: Clear inline field errors and dismissible flash messages
 
 ### 2. Room Management
-- **Create Rooms**: Users can create discussion rooms with topics
+- **Create Rooms**: Authenticated users can create discussion rooms with existing or new topics
 - **Update Rooms**: Room hosts can edit room details
 - **Delete Rooms**: Room hosts can delete their rooms
 - **Join Rooms**: Users automatically become participants when messaging
 - **Room Filtering**: Search rooms by topic, name, or description
 
 ### 3. Messaging System
-- Real-time message posting in rooms
-- Message deletion by message owner
+- Message posting in rooms (authenticated users only; empty messages rejected)
+- Message deletion by message owner (UI and backend permissions aligned)
 - Message display with timestamps
 - Recent activity tracking
 
 ### 4. User Profiles
-- Custom user profiles with avatar support
+- Custom user profiles with local avatar upload support
 - Bio and personal information
 - User activity history
-- Profile update functionality
+- Profile update functionality (visible only to the profile owner)
 
 ### 5. Topic Browsing
 - View all topics
@@ -102,13 +103,19 @@ This application demonstrates core Django concepts including authentication, dat
 - Topic-based search functionality
 
 ### 6. Recent Activity Feed
-- Global activity stream
-- Topic-filtered activities
+- Global activity stream ordered by latest updates
+- Topic/room/message-filtered activities
 - User-specific activity tracking
 
 ### 7. REST API
+- Available routes discovery endpoint
 - Room listing endpoint
-- Individual room details
+- Individual room details endpoint (returns JSON `404` when not found)
+
+### 8. Error Handling & Testing
+- Custom `403`, `404`, and `500` error pages matching the app theme
+- Styled, dismissible flash messages and inline form errors
+- Automated test suite covering auth, validation, permissions, templates, `/health/`, and API endpoints
 
 ---
 
@@ -167,9 +174,13 @@ erDiagram
 ```
 STUDYBUDDY/
 │
+├── 📁 .github/workflows/           # GitHub Actions CI/CD
+│   ├── ci.yml                     # Checks, migration check & tests
+│   └── deploy-ec2.yml             # Automated SSH deploy to EC2
+│
 ├── 📁 studybuddy/                  # Main project directory
 │   ├── __init__.py
-│   ├── settings.py                # Project settings & configuration
+│   ├── settings.py                # Env-driven local & prod settings
 │   ├── urls.py                    # Main URL configuration
 │   ├── asgi.py                    # ASGI configuration
 │   └── wsgi.py                    # WSGI configuration
@@ -206,14 +217,17 @@ STUDYBUDDY/
 │   ├── forms.py                   # Form classes
 │   ├── admin.py                   # Admin configuration
 │   ├── apps.py                    # App configuration
-│   └── tests.py                   # Test cases
+│   └── tests.py                   # Automated test suite
 │
 ├── 📁 templates/                   # Global templates
 │   ├── main.html                  # Base template
-│   └── navbar.html                # Navigation bar
+│   ├── navbar.html                # Navigation bar
+│   ├── 403.html                   # Access denied error page
+│   ├── 404.html                   # Not found error page
+│   └── 500.html                   # Server error page
 │
-├── 📁 static/                      # Static files
-│   ├── 📁 images/                  # Image assets
+├── 📁 static/                      # Static & default media assets
+│   ├── 📁 images/                  # Image assets & default avatar
 │   │   ├── logo.svg
 │   │   ├── avatar.svg
 │   │   ├── favicon.ico
@@ -224,12 +238,19 @@ STUDYBUDDY/
 │   └── 📁 js/                      # JavaScript files
 │       └── script.js              # Main script
 │
-├── 📁 staticfiles/                 # Collected static files (production)
+├── 📁 deploy/                      # Deployment configuration & docs
+│   ├── entrypoint.sh              # Container startup (collectstatic, migrate)
+│   ├── EC2_DEPLOY_GUIDE.md        # Step-by-step AWS EC2 deployment guide
+│   └── 📁 nginx/
+│       └── portfolio-and-studybuddy.conf # Nginx subpath reverse-proxy config
 │
 ├── manage.py                       # Django management script
-├── requirements.txt                # Python dependencies
-├── build.sh                        # Build script for deployment
-└── render.yaml                     # Render deployment configuration
+├── requirements.txt                # Local & CI Python dependencies
+├── requirements-prod.txt           # Production dependencies (includes Gunicorn)
+├── Dockerfile                      # Production container image
+├── docker-compose.yml              # Docker service & persistent volumes
+├── .dockerignore                   # Docker build exclusions
+└── .env.prod.example               # Production environment template
 ```
 
 ---
@@ -271,8 +292,8 @@ flowchart TD
     F --> G
     G --> H[Submit form]
     H --> I[Room created]
-    I --> J[Redirect to home]
-    
+    I --> J[Redirect to room]
+
     K[User browses rooms] --> L{Search/Filter?}
     L -->|Yes| M[Apply filters]
     L -->|No| N[View all rooms]
@@ -343,11 +364,11 @@ flowchart TD
     F --> H[Modify fields]
     H --> I[Submit changes]
     I --> J[Room updated]
-    J --> K[Redirect to home]
+    J --> K[Redirect to room]
     G --> L{Confirm deletion?}
     L -->|Yes| M[Room deleted]
     L -->|No| N[Return to room]
-    M --> K
+    M --> O[Redirect to home]
 ```
 
 ---
@@ -356,25 +377,28 @@ flowchart TD
 
 ### URL Structure
 ```
-Main App: base-url/
-API: base-url/api/
-Admin: base-url/admin/
+Local:      http://127.0.0.1:8000/
+Production: https://spsroyal.me/projects/studybuddy/
+API:        base-url/api/
+Admin:      base-url/admin/
+Health:     base-url/health/
 ```
 
 ### Web Application Routes
 
 | Method | Endpoint | View Function | Purpose | Auth Required |
 |--------|----------|--------------|---------|---------------|
+| GET | `/health/` | `health` | Service health check (`ok`) | No |
 | GET/POST | `/login/` | `loginPage` | User login | No |
 | GET | `/logout/` | `logoutUser` | User logout | No |
 | GET/POST | `/register/` | `registerUser` | User registration | No |
 | GET | `/` | `home` | Home page with rooms | No |
-| GET/POST | `/room/<pk>/` | `room` | Room detail & messaging | No |
-| GET | `/profile/<pk>/` | `userProfile` | User profile | No |
+| GET/POST | `/room/<int:pk>/` | `room` | Room detail & messaging | GET: No, POST: Yes |
+| GET | `/profile/<int:pk>/` | `userProfile` | User profile | No |
 | GET/POST | `/create-room/` | `createRoom` | Create new room | Yes |
-| GET/POST | `/update-room/<pk>/` | `updateRoom` | Update room | Yes (Host only) |
-| GET/POST | `/delete-room/<pk>/` | `deleteRoom` | Delete room | Yes (Host only) |
-| GET/POST | `/delete-message/<pk>/` | `deleteMessage` | Delete message | Yes (Owner only) |
+| GET/POST | `/update-room/<int:pk>/` | `updateRoom` | Update room | Yes (Host only) |
+| GET/POST | `/delete-room/<int:pk>/` | `deleteRoom` | Delete room | Yes (Host only) |
+| GET/POST | `/delete-message/<int:pk>/` | `deleteMessage` | Delete message | Yes (Owner only) |
 | GET/POST | `/update-user/` | `updateUser` | Update user profile | Yes |
 | GET | `/topics/` | `topicsPage` | Topics listing | No |
 | GET | `/activities/` | `activitiesPage` | Activities feed | No |
@@ -385,7 +409,7 @@ Admin: base-url/admin/
 |--------|----------|--------------|----------|---------------|
 | GET | `/api/` | `getRoutes` | List of available API routes | No |
 | GET | `/api/rooms/` | `getRooms` | List of all rooms (JSON) | No |
-| GET | `/api/room/<pk>/` | `getRoom` | Single room details (JSON) | No |
+| GET | `/api/rooms/<int:pk>/` | `getRoom` | Single room details (JSON) | No |
 
 ### API Response Examples
 
@@ -405,7 +429,7 @@ Admin: base-url/admin/
 ]
 ```
 
-#### GET /api/room/1/
+#### GET /api/rooms/1/
 ```json
 {
     "id": 1,
@@ -449,64 +473,100 @@ Admin: base-url/admin/
 
 ---
 
+## Configuration
+
+### Run Locally
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Apply migrations
+python manage.py migrate
+
+# Start the development server
+python manage.py runserver
+```
+
+The app runs locally with SQLite (`db.sqlite3`) and no external cloud services required.
+
+### Run Checks & Tests
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test base
+```
+
+### Environment Variables (Production)
+
+See [`.env.prod.example`](.env.prod.example) for all production options:
+
+| Variable | Purpose |
+|----------|---------|
+| `DJANGO_DEBUG` | Set to `False` in production (`True` locally) |
+| `SECRET_KEY` | Secret key for signing sessions & CSRF tokens |
+| `ALLOWED_HOSTS` | Comma-separated allowed hostnames |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated trusted HTTPS origins |
+| `FORCE_SCRIPT_NAME` | Optional subpath prefix (e.g. `/projects/studybuddy`) |
+| `SQLITE_PATH` | Path to persisted SQLite database inside Docker volume |
+| `MEDIA_ROOT` | Path to persisted user-uploaded media directory |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated origins allowed for `/api/` in production |
+
+For step-by-step free-tier AWS EC2, Docker, Nginx, Certbot, and GitHub Actions CI/CD instructions, see [`deploy/EC2_DEPLOY_GUIDE.md`](deploy/EC2_DEPLOY_GUIDE.md).
+
+---
+
 ## Development Concepts Demonstrated
 
-### Django Concepts Applied
+### Django & DevOps Concepts Applied
 
 1. **MVT Architecture**
    - Models: Database schema definition
-   - Views: Business logic and request handling
+   - Views: Business logic, permissions & request handling
    - Templates: HTML rendering with Django template language
 
 2. **ORM (Object-Relational Mapping)**
-   - Model relationships (ForeignKey, ManyToManyField)
+   - Model relationships (`ForeignKey`, `ManyToManyField`)
    - QuerySet API usage
-   - Database queries with Q objects
+   - Filtered search queries with `Q` objects
 
-3. **Authentication System**
-   - Custom user model extending AbstractUser
-   - Login/logout functionality
-   - User registration
-   - Login required decorators
+3. **Authentication & Authorization**
+   - Custom user model extending `AbstractUser`
+   - Case-insensitive email login & logout
+   - `login_required` decorators and explicit HTTP `403` / `404` checks
 
-4. **Forms Handling**
-   - ModelForm usage
-   - Form validation
-   - File upload handling (avatars)
+4. **Forms & Error Handling**
+   - `ModelForm` validation with inline field errors
+   - Dismissible flash messages via Django messages framework
+   - Custom `403`, `404`, and `500` error pages
+   - Avatar file upload handling
 
-5. **URL Routing**
-   - URL patterns
-   - Named URLs
-   - URL parameters
+5. **URL Routing & Subpath Hosting**
+   - Typed URL parameters (`<int:pk>`) and named URLs
+   - Environment-driven `FORCE_SCRIPT_NAME` support for Nginx subpath proxying
 
-6. **Template Inheritance**
-   - Base templates
-   - Template blocks
-   - Template includes
-   - Context processors
+6. **Template Inheritance & Static/Media Assets**
+   - Base templates, blocks, reusable includes, and empty states
+   - Local static/media serving in dev and Nginx volume serving in production
 
-7. **Static and Media Files**
-   - Static file serving
-   - Media file uploads
-   - Cloudinary integration
-   - WhiteNoise configuration
+7. **Admin Interface**
+   - Model registration for managing users, topics, rooms, and messages
 
-8. **Admin Interface**
-   - Model registration
-   - Admin customization
+8. **REST API Development**
+   - Django REST Framework serializers and `@api_view` endpoints
+   - Clean `404` handling with `get_object_or_404`
 
-9. **REST API Development**
-   - Django REST Framework
-   - Serializers
-   - API views
+9. **Automated Testing**
+   - Django `TestCase` suite covering auth, validation, permissions, templates, health checks, and API routes
 
-10. **Deployment Configuration**
-    - Production settings
-    - Database configuration
-    - Server setup (Gunicorn/Uvicorn)
-    - Build scripts
+10. **Containerization, Deployment & CI/CD**
+    - Docker & Docker Compose with persistent volumes for DB, static, and media files
+    - Gunicorn behind Nginx with Certbot HTTPS on AWS EC2 Free Tier
+    - GitHub Actions CI/CD pipelines for checks, testing, and automated deployment
 
 ---
+
 <!-- 
 ## Future Development
 
@@ -534,12 +594,9 @@ This is an educational project developed for learning purposes.
 
 As this is a personal learning project, it is not currently open for contributions. However, feedback and suggestions are welcome!
 
-
 > **Note:** This project is developed as a learning initiative to enhance my skills in Django web development.
-
-
 
 ---
 
 ![Version](https://img.shields.io/badge/Version-1.0.0-blue)
-![Project Status](https://img.shields.io/badge/status-Archived-yellow)
+![Project Status](https://img.shields.io/badge/status-Active-brightgreen)
