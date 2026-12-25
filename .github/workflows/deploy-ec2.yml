@@ -27,4 +27,9 @@ jobs:
             docker compose up -d --build
             docker compose exec -T studybuddy python manage.py collectstatic --noinput
             docker image prune -f
-            curl -fsS http://127.0.0.1:8000/health/
+            ok=0
+            for i in $(seq 1 15); do
+              if curl -fsS http://127.0.0.1:8000/health/; then ok=1; break; fi
+              sleep 2
+            done
+            test "$ok" = 1
