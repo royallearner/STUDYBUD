@@ -9,7 +9,7 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - studybuddy_data:/data
-      - studybuddy_static:/app/staticfiles
+      - /var/www/studybuddy-static:/app/staticfiles
       - studybuddy_media:/app/media
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')\""]
